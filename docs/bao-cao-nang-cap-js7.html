@@ -1,0 +1,735 @@
+<title>Báo cáo nâng cấp JS7</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: báo cáo kỹ thuật một cột, mục lục dính bên trái trên màn hình rộng; mỗi phần là một chương đánh số theo thứ tự đọc */
+:root {
+  --bg: #f6f7f8;
+  --paper: #ffffff;
+  --fg: #1b2228;
+  --muted: #5a6670;
+  --line: #d9dee2;
+  --accent: #1d5c7a;
+  --accent-soft: #e3eef3;
+  --code-bg: #eef1f3;
+  --ok: #2c7a4b;   --ok-soft: #e2f2e8;
+  --warn: #9a6200; --warn-soft: #fbf0dc;
+  --bad: #a83a32;  --bad-soft: #f8e4e2;
+  --z-int: #e5eef5; --z-int-line: #6f9bbd;
+  --z-ext: #f6efe0; --z-ext-line: #c19a4c;
+  --z-dmz: #f5e6e4; --z-dmz-line: #c27a72;
+  --font-body: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #13181c; --paper: #1a2126; --fg: #e3e8eb; --muted: #9aa7b0; --line: #2e383f;
+    --accent: #7cb9d6; --accent-soft: #1f3540; --code-bg: #111619;
+    --ok: #74c597; --ok-soft: #1c3427; --warn: #e3b25c; --warn-soft: #3a2f19; --bad: #e88b83; --bad-soft: #3d2220;
+    --z-int: #1b2b36; --z-int-line: #5d8fb3; --z-ext: #33291a; --z-ext-line: #b18f4a; --z-dmz: #352220; --z-dmz-line: #b8736b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #13181c; --paper: #1a2126; --fg: #e3e8eb; --muted: #9aa7b0; --line: #2e383f;
+  --accent: #7cb9d6; --accent-soft: #1f3540; --code-bg: #111619;
+  --ok: #74c597; --ok-soft: #1c3427; --warn: #e3b25c; --warn-soft: #3a2f19; --bad: #e88b83; --bad-soft: #3d2220;
+  --z-int: #1b2b36; --z-int-line: #5d8fb3; --z-ext: #33291a; --z-ext-line: #b18f4a; --z-dmz: #352220; --z-dmz-line: #b8736b;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15.5px; line-height: 1.65;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 40px; align-items: start; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 20px); font-size: 13.5px; }
+nav.toc .label { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: 8px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: t; }
+nav.toc li { counter-increment: t; }
+nav.toc a { display: flex; gap: 8px; padding: 5px 8px; border-radius: 6px; color: var(--fg); text-decoration: none; }
+nav.toc a::before { content: counter(t); color: var(--muted); font-variant-numeric: tabular-nums; min-width: 1.2em; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent-soft); outline: none; }
+@media (max-width: 900px) {
+  nav.toc { position: static; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  nav.toc ol { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+}
+
+main { min-width: 0; display: grid; gap: 28px; }
+header.doc { display: grid; gap: 10px; padding-bottom: 8px; border-bottom: 2px solid var(--fg); }
+header.doc .eyebrow { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.2; margin: 0; text-wrap: balance; font-weight: 700; letter-spacing: -.01em; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13.5px; color: var(--muted); }
+.meta b { color: var(--fg); font-weight: 600; }
+
+section.ch { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 26px 28px; display: grid; gap: 14px; min-width: 0; scroll-margin-top: 16px; }
+@media (max-width: 600px) { section.ch { padding: 20px 16px; } }
+h2 { font-size: 22px; line-height: 1.3; margin: 0; text-wrap: balance; display: flex; gap: 12px; align-items: baseline; }
+h2 .n { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 15px; font-weight: 600; border: 1.5px solid var(--accent); border-radius: 6px; padding: 0 7px; line-height: 1.6; }
+h3 { font-size: 16.5px; margin: 10px 0 0; text-wrap: balance; }
+h4 { font-size: 14.5px; margin: 6px 0 0; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+p, ul, ol { margin: 0; max-width: 72ch; }
+ul, ol { padding-left: 1.3em; display: grid; gap: 4px; }
+a { color: var(--accent); }
+strong { font-weight: 600; }
+
+.lead { font-size: 16.5px; max-width: 70ch; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.summary div { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 14px; border-radius: 0 8px 8px 0; display: grid; gap: 2px; }
+.summary .k { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.summary .v { font-weight: 600; }
+
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; min-width: 560px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+thead th { background: var(--code-bg); font-size: 12.5px; letter-spacing: .03em; color: var(--muted); font-weight: 600; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+td.num, th.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.chosen td { background: var(--ok-soft); }
+.src { font-size: 12.5px; color: var(--muted); max-width: none; }
+
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px; white-space: nowrap; line-height: 1.7; }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+
+.note { border: 1px solid var(--line); border-left: 4px solid var(--warn); background: var(--warn-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; max-width: 78ch; display: grid; gap: 6px; }
+.note.info { border-left-color: var(--accent); background: var(--accent-soft); }
+.note.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.note p { max-width: none; }
+.note .t { font-weight: 600; }
+
+code { font-family: var(--font-mono); font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+.code { position: relative; min-width: 0; }
+.code .cap { font-size: 12px; color: var(--muted); font-family: var(--font-mono); margin-bottom: 4px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.code pre { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; }
+.code pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.copy { font: 600 12px var(--font-body); color: var(--accent); background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 2px 10px; cursor: pointer; }
+.copy:hover, .copy:focus-visible { border-color: var(--accent); outline: none; }
+
+.steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 16px; max-width: none; }
+.steps > li { counter-increment: s; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; }
+.steps > li::before { content: counter(s); width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--paper); font-weight: 700; font-size: 13px; display: grid; place-items: center; margin-top: 2px; }
+.steps > li > div { display: grid; gap: 8px; min-width: 0; }
+
+.os { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+.os > div { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.os .tag { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+
+.diagram { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); padding: 8px; }
+.diagram svg { display: block; width: 100%; min-width: 720px; height: auto; font-family: var(--font-body); }
+.d-zone-int { fill: var(--z-int); stroke: var(--z-int-line); }
+.d-zone-ext { fill: var(--z-ext); stroke: var(--z-ext-line); }
+.d-zone-dmz { fill: var(--z-dmz); stroke: var(--z-dmz-line); }
+.d-box { fill: var(--paper); stroke: var(--fg); stroke-width: 1.2; }
+.d-box-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.d-t { fill: var(--fg); font-size: 14px; font-weight: 600; }
+.d-s { fill: var(--muted); font-size: 12px; }
+.d-z { fill: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; }
+.d-line { stroke: var(--fg); stroke-width: 1.4; fill: none; }
+.d-fw { stroke: var(--bad); stroke-width: 1.5; stroke-dasharray: 7 5; fill: none; }
+.d-fw-t { fill: var(--bad); font-size: 12px; font-weight: 600; }
+.d-arrow { fill: var(--fg); }
+
+.check { list-style: none; padding: 0; display: grid; gap: 6px; }
+.check li { position: relative; padding-left: 28px; }
+.check li::before { content: ""; position: absolute; left: 0; top: 5px; width: 14px; height: 14px; border: 1.5px solid var(--muted); border-radius: 3px; }
+
+footer.doc { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Mục lục">
+    <div class="label">Mục lục</div>
+    <ol>
+      <li><a href="#tom-tat">Tóm tắt</a></li>
+      <li><a href="#so-sanh">So sánh 1.13 và JS7</a></li>
+      <li><a href="#phien-ban">Lý do chọn 2.6.7</a></li>
+      <li><a href="#mo-hinh">Mô hình triển khai</a></li>
+      <li><a href="#bo-cai">Bộ cài</a></li>
+      <li><a href="#cai-dat">Hướng dẫn cài đặt</a></li>
+      <li><a href="#pentaho">Chạy job Pentaho</a></li>
+      <li><a href="#ke-hoach">Kế hoạch và rủi ro</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="doc">
+      <div class="eyebrow">Báo cáo kỹ thuật · Hệ thống lập lịch ETL</div>
+      <h1>Nâng cấp JobScheduler 1.13 lên JS7 2.6.7</h1>
+      <div class="meta">
+        <span><b>Ngày:</b> 23/12/2026</span>
+        <span><b>Phạm vi:</b> 3 cụm Internal, External, DMZ · 15–18 server Pentaho</span>
+        <span><b>Nền tảng:</b> Java 11 · Oracle · Linux và Windows</span>
+      </div>
+    </header>
+
+    <!-- 1 -->
+    <section class="ch" id="tom-tat">
+      <h2><span class="n">1</span>Tóm tắt</h2>
+      <p class="lead">JobScheduler 1.13 đang dùng đã hết hỗ trợ từ tháng 8/2023. Đề xuất chuyển sang <strong>JS7 2.6.7</strong>, bản mới nhất của JS7 còn chạy được trên Java 11. Repository đặt trên Oracle của công ty, dùng bản mã nguồn mở (miễn phí).</p>
+      <div class="summary">
+        <div><span class="k">Phiên bản</span><span class="v">JS7 2.6.7 (08/2024)</span></div>
+        <div><span class="k">Java</span><span class="v">Eclipse Temurin 11.0.33</span></div>
+        <div><span class="k">Repository</span><span class="v">Oracle (schema riêng JS7)</span></div>
+        <div><span class="k">Mô hình</span><span class="v">1 JOC · 3 Controller · 1 Agent mỗi server</span></div>
+      </div>
+      <div class="note ok">
+        <p class="t">Đã chạy thử thành công</p>
+        <p>Trên máy thử (Windows 11) đã cài đủ JOC Cockpit, Controller và Agent 2.6.7 chạy trên Java 11.0.33, repository là Oracle 21c. JOC tạo 64 bảng trong schema <code>JS7</code>. Controller báo phiên bản 2.6.7, và Agent kết nối với Controller ở trạng thái <code>COUPLED</code>.</p>
+      </div>
+      <p>Điểm cần chấp nhận: nhánh 2.6 không còn nhận bản vá. Rủi ro này và hướng xử lý nằm ở mục <a href="#phien-ban">3</a> và <a href="#ke-hoach">8</a>.</p>
+    </section>
+
+    <!-- 2 -->
+    <section class="ch" id="so-sanh">
+      <h2><span class="n">2</span>So sánh JobScheduler 1.13 và JS7</h2>
+      <p>JS7 là sản phẩm viết lại hoàn toàn, không phải bản nâng cấp tại chỗ của 1.13. Cấu hình job cũ phải được chuyển đổi, không chép sang dùng ngay được.</p>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Tiêu chí</th><th>JobScheduler 1.13</th><th>JS7 2.6.7</th></tr></thead>
+          <tbody>
+            <tr><td>Hỗ trợ của SOS</td><td><span class="pill bad">Hết hỗ trợ 08/2023</span><br>Bản cuối 1.13.19 (07/2023)</td><td><span class="pill warn">Hết hỗ trợ 08/2024</span><br>Nhánh JS7 vẫn phát triển (2.9 LTS đến 08/2030)</td></tr>
+            <tr><td>Thành phần</td><td>JobScheduler Master, Agent, JOC Cockpit</td><td>JOC Cockpit (giao diện, API), Controller (điều phối), Agent (thực thi)</td></tr>
+            <tr><td>Database</td><td>Master và JOC cùng dùng database</td><td>Chỉ JOC dùng database. Controller và Agent không kết nối DB</td></tr>
+            <tr><td>Lưu cấu hình job</td><td>File XML trong thư mục <code>live</code> (hot folder)</td><td>Inventory trong JOC (lưu ở DB), soạn trên giao diện rồi deploy xuống Controller</td></tr>
+            <tr><td>Mô hình job</td><td>Job chain, node, order</td><td>Workflow với các lệnh: If, Fork/Join, Try/Catch, Retry, Lock, Notice Board, Cycle</td></tr>
+            <tr><td>Nơi chạy job</td><td>Master tự chạy job được, Agent là tùy chọn</td><td>Job luôn chạy trên Agent, Controller chỉ điều phối</td></tr>
+            <tr><td>Lập lịch</td><td>Khai báo <code>run_time</code> trong job hoặc order</td><td>Daily Plan, Schedule và Calendar tách riêng, xem trước kế hoạch theo ngày</td></tr>
+            <tr><td>Chiều kết nối</td><td>Agent và Master trao đổi hai chiều</td><td>Một chiều từ trên xuống: JOC → Controller → Agent, thuận lợi cho DMZ</td></tr>
+            <tr><td>Tích hợp</td><td>XML command, API hạn chế</td><td>REST API JSON đầy đủ (mọi thao tác trên giao diện đều qua API), import/export, hỗ trợ Git</td></tr>
+            <tr><td>Kế thừa dữ liệu</td><td colspan="2">Không dùng lại schema DB của 1.x. JS7 phải cài vào schema riêng</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src">Nguồn đã đối chiếu: ngày hết hỗ trợ lấy từ trang Release Policy – Product Life Cycle Management. Vai trò database và khuyến cáo không dùng lại schema 1.x lấy từ trang "JS7 – Database" (kb.sos-berlin.com). Các dòng còn lại tổng hợp từ tài liệu sản phẩm, cần xác nhận lại khi làm đặc tả migration.</p>
+      <h3>Lợi ích chính khi chuyển sang JS7</h3>
+      <ul>
+        <li><strong>An toàn hơn cho mô hình nhiều vùng mạng:</strong> kết nối chỉ đi từ vùng quản trị ra các vùng khác, không phải mở chiều từ DMZ vào internal.</li>
+        <li><strong>Gọn hơn ở các server Pentaho:</strong> Agent không cần database và không cần đặt file cấu hình job trên server.</li>
+        <li><strong>Workflow mạnh hơn:</strong> retry, bắt lỗi, rẽ nhánh, khóa tài nguyên và phụ thuộc giữa các workflow đều khai báo trực tiếp, không cần script tự viết.</li>
+        <li><strong>Quản lý tập trung:</strong> một JOC quản lý nhiều Controller, phân quyền được theo từng Controller (theo từng cụm).</li>
+      </ul>
+    </section>
+
+    <!-- 3 -->
+    <section class="ch" id="phien-ban">
+      <h2><span class="n">3</span>Lý do chọn JS7 2.6.7</h2>
+      <p>Ràng buộc bắt buộc của hệ thống là <strong>chỉ dùng Java 11</strong>. Theo bảng tương thích Java của SOS, mọi bản JS7 từ 2.7 trở đi đều cần Java 17, nên chỉ còn nhánh 2.5 và 2.6.</p>
+      <h3>Java hỗ trợ theo từng phiên bản</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Phiên bản JS7</th><th>JOC Cockpit</th><th>Controller, Agent</th><th>Java 11</th></tr></thead>
+          <tbody>
+            <tr><td>2.9.x</td><td class="num">17, 21, 25, 28</td><td class="num">17, 21, 25, 28</td><td><span class="pill bad">Không</span></td></tr>
+            <tr><td>2.8.x</td><td class="num">17, 21, 25</td><td class="num">17, 21, 25</td><td><span class="pill bad">Không</span></td></tr>
+            <tr><td>2.7.x</td><td class="num">17, 21</td><td class="num">17 (2.7.0), 17, 21 (2.7.3)</td><td><span class="pill bad">Không</span></td></tr>
+            <tr class="chosen"><td><strong>2.5.x, 2.6.x</strong></td><td class="num">11, 17, 21</td><td class="num">1.8, 11, 17</td><td><span class="pill ok">Có</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src">Nguồn: "Which Java versions is JobScheduler available for?" (kb.sos-berlin.com, pageId=19857566), cột Supported Compatibility.</p>
+
+      <h3>Vòng đời các nhánh</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Nhánh</th><th>Bản mới nhất</th><th>Phát hành chính thức</th><th>Hết hỗ trợ</th><th>Trạng thái 12/2026</th></tr></thead>
+          <tbody>
+            <tr><td>2.9 (LTS)</td><td class="num">2.9.2</td><td class="num">08/2026</td><td class="num">08/2030</td><td><span class="pill ok">Đang phát triển</span></td></tr>
+            <tr><td>2.8 (LTS)</td><td class="num">2.8.6</td><td class="num">07/2025</td><td class="num">07/2029</td><td><span class="pill ok">Còn bản vá</span></td></tr>
+            <tr><td>2.7 (LTS)</td><td class="num">2.7.9</td><td class="num">04/2024</td><td class="num">04/2028</td><td><span class="pill ok">Còn bản vá</span></td></tr>
+            <tr class="chosen"><td><strong>2.6</strong></td><td class="num"><strong>2.6.7</strong></td><td class="num">06/2023</td><td class="num">08/2024</td><td><span class="pill bad">Hết hỗ trợ</span></td></tr>
+            <tr><td>2.5 (LTS)</td><td class="num">2.5.13</td><td class="num">11/2022</td><td class="num">11/2026</td><td><span class="pill bad">Hết hỗ trợ</span></td></tr>
+            <tr><td>1.13 (đang dùng)</td><td class="num">1.13.19</td><td class="num">08/2019</td><td class="num">08/2023</td><td><span class="pill bad">Hết hỗ trợ</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="src">Nguồn: Release Policy – Product Life Cycle Management (kb.sos-berlin.com). Bảng gốc có vài chỗ không khớp ở dòng 2.5 và 2.8, nên đối chiếu lại với SOS trước khi trình duyệt chính thức.</p>
+
+      <h3>Các phương án đã cân nhắc</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Phương án</th><th>Ưu điểm</th><th>Nhược điểm</th><th>Kết luận</th></tr></thead>
+          <tbody>
+            <tr><td>Giữ 1.13</td><td>Không tốn công chuyển đổi</td><td>Hết hỗ trợ từ 2023, kiến trúc cũ, không có bản vá bảo mật</td><td><span class="pill bad">Loại</span></td></tr>
+            <tr><td>JS7 2.7 trở lên</td><td>Còn bản vá, 2.9 hỗ trợ đến 2030</td><td>Bắt buộc Java 17, vi phạm ràng buộc Java 11</td><td><span class="pill bad">Loại</span></td></tr>
+            <tr><td>JS7 2.5.13 LTS</td><td>Chạy Java 11, bản vá ra muộn hơn (04/2026)</td><td>Tính năng cũ hơn 2.6, cũng đã hết hỗ trợ (11/2026)</td><td><span class="pill warn">Dự phòng</span></td></tr>
+            <tr class="chosen"><td><strong>JS7 2.6.7</strong></td><td>Chạy Java 11, nhiều tính năng nhất trong các bản dùng được Java 11, đã cài thử thành công với Oracle</td><td>Hết hỗ trợ, không có bản vá mới</td><td><span class="pill ok">Chọn</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        <p class="t">Rủi ro được chấp nhận</p>
+        <p>2.6.7 sẽ không có bản vá lỗi hay bản vá bảo mật mới. Biện pháp giảm rủi ro: không đưa JOC ra Internet, bật HTTPS giữa các thành phần, giới hạn firewall đúng các cổng cần thiết, và lập lộ trình lên nhánh 2.9 LTS khi hạ tầng cho phép Java 17.</p>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="ch" id="mo-hinh">
+      <h2><span class="n">4</span>Mô hình triển khai</h2>
+      <p>Bản mã nguồn mở có đủ tính năng, trừ tính năng cluster dự phòng (HA): <em>"The one exception is the operational feature to cluster the JS7 products for high availability which is a commercially available feature for enterprise customers."</em> (trang JS7 – License). Vì vậy mọi thành phần chạy đơn lẻ (standalone).</p>
+
+      <div class="diagram" role="img" aria-label="Sơ đồ: vùng internal chứa JOC, Oracle và 3 Controller; mỗi Controller kết nối xuống các Agent trong cụm Internal, External, DMZ">
+        <svg viewBox="0 0 960 520" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" class="d-arrow"/>
+            </marker>
+          </defs>
+          <!-- Vùng quản trị -->
+          <rect x="20" y="16" width="920" height="214" rx="12" class="d-zone-int" stroke-width="1.5"/>
+          <text x="38" y="40" class="d-z">VÙNG INTERNAL · QUẢN TRỊ TẬP TRUNG</text>
+          <rect x="40" y="62" width="170" height="58" rx="8" class="d-box"/>
+          <text x="125" y="87" text-anchor="middle" class="d-t">Người dùng</text>
+          <text x="125" y="106" text-anchor="middle" class="d-s">trình duyệt, REST API</text>
+          <rect x="390" y="62" width="180" height="58" rx="8" class="d-box-acc"/>
+          <text x="480" y="87" text-anchor="middle" class="d-t">JOC Cockpit 2.6.7</text>
+          <text x="480" y="106" text-anchor="middle" class="d-s">cổng 4446 / 4443</text>
+          <rect x="750" y="62" width="170" height="58" rx="8" class="d-box"/>
+          <text x="835" y="87" text-anchor="middle" class="d-t">Oracle production</text>
+          <text x="835" y="106" text-anchor="middle" class="d-s">schema JS7 · 1521</text>
+          <line x1="210" y1="91" x2="386" y2="91" class="d-line" marker-end="url(#ar)"/>
+          <line x1="570" y1="91" x2="746" y2="91" class="d-line" marker-end="url(#ar)"/>
+          <!-- Controllers -->
+          <rect x="70" y="160" width="190" height="50" rx="8" class="d-box"/>
+          <text x="165" y="182" text-anchor="middle" class="d-t">ctl-internal</text>
+          <text x="165" y="199" text-anchor="middle" class="d-s">Controller · 4444 / 4443</text>
+          <rect x="385" y="160" width="190" height="50" rx="8" class="d-box"/>
+          <text x="480" y="182" text-anchor="middle" class="d-t">ctl-external</text>
+          <text x="480" y="199" text-anchor="middle" class="d-s">Controller · 4444 / 4443</text>
+          <rect x="700" y="160" width="190" height="50" rx="8" class="d-box"/>
+          <text x="795" y="182" text-anchor="middle" class="d-t">ctl-dmz</text>
+          <text x="795" y="199" text-anchor="middle" class="d-s">Controller · 4444 / 4443</text>
+          <path d="M440,120 L190,156" class="d-line" marker-end="url(#ar)"/>
+          <path d="M480,120 L480,156" class="d-line" marker-end="url(#ar)"/>
+          <path d="M520,120 L770,156" class="d-line" marker-end="url(#ar)"/>
+          <!-- Firewall -->
+          <line x1="20" y1="250" x2="940" y2="250" class="d-fw"/>
+          <text x="940" y="244" text-anchor="end" class="d-fw-t">Firewall: chỉ mở chiều Controller → Agent (4445 / 4443)</text>
+          <!-- Các cụm -->
+          <rect x="20" y="270" width="290" height="230" rx="12" class="d-zone-int" stroke-width="1.5"/>
+          <text x="38" y="294" class="d-z">CỤM INTERNAL</text>
+          <rect x="335" y="270" width="290" height="230" rx="12" class="d-zone-ext" stroke-width="1.5"/>
+          <text x="353" y="294" class="d-z">CỤM EXTERNAL</text>
+          <rect x="650" y="270" width="290" height="230" rx="12" class="d-zone-dmz" stroke-width="1.5"/>
+          <text x="668" y="294" class="d-z">CỤM DMZ</text>
+          <g>
+            <rect x="45" y="320" width="240" height="44" rx="7" class="d-box"/><text x="165" y="347" text-anchor="middle" class="d-t">Pentaho + Agent · agt-int-01</text>
+            <rect x="45" y="372" width="240" height="44" rx="7" class="d-box"/><text x="165" y="399" text-anchor="middle" class="d-t">Pentaho + Agent · agt-int-02</text>
+            <text x="165" y="440" text-anchor="middle" class="d-s">… đến agt-int-06</text>
+            <text x="165" y="476" text-anchor="middle" class="d-s">5–6 server · Linux và Windows</text>
+          </g>
+          <g>
+            <rect x="360" y="320" width="240" height="44" rx="7" class="d-box"/><text x="480" y="347" text-anchor="middle" class="d-t">Pentaho + Agent · agt-ext-01</text>
+            <rect x="360" y="372" width="240" height="44" rx="7" class="d-box"/><text x="480" y="399" text-anchor="middle" class="d-t">Pentaho + Agent · agt-ext-02</text>
+            <text x="480" y="440" text-anchor="middle" class="d-s">… đến agt-ext-06</text>
+            <text x="480" y="476" text-anchor="middle" class="d-s">5–6 server · Linux và Windows</text>
+          </g>
+          <g>
+            <rect x="675" y="320" width="240" height="44" rx="7" class="d-box"/><text x="795" y="347" text-anchor="middle" class="d-t">Pentaho + Agent · agt-dmz-01</text>
+            <rect x="675" y="372" width="240" height="44" rx="7" class="d-box"/><text x="795" y="399" text-anchor="middle" class="d-t">Pentaho + Agent · agt-dmz-02</text>
+            <text x="795" y="440" text-anchor="middle" class="d-s">… đến agt-dmz-06</text>
+            <text x="795" y="476" text-anchor="middle" class="d-s">5–6 server · Linux và Windows</text>
+          </g>
+          <line x1="165" y1="210" x2="165" y2="316" class="d-line" marker-end="url(#ar)"/>
+          <line x1="480" y1="210" x2="480" y2="316" class="d-line" marker-end="url(#ar)"/>
+          <line x1="795" y1="210" x2="795" y2="316" class="d-line" marker-end="url(#ar)"/>
+        </svg>
+      </div>
+
+      <h3>Thành phần và vị trí</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Thành phần</th><th>Số lượng</th><th>Vị trí</th><th>Ghi chú</th></tr></thead>
+          <tbody>
+            <tr><td>JOC Cockpit</td><td class="num">1</td><td>Vùng internal</td><td>Giao diện và API dùng chung cho cả 3 cụm. Tăng heap lên 2–4 GB (mặc định 512 MB)</td></tr>
+            <tr><td>Oracle</td><td class="num">1 schema</td><td>Oracle production</td><td>Schema riêng tên <code>JS7</code>, bảng mã khuyến nghị AL32UTF8</td></tr>
+            <tr><td>Controller</td><td class="num">3</td><td>Vùng internal</td><td>Mỗi cụm một Controller: lỗi không lan sang cụm khác, phân quyền riêng theo cụm</td></tr>
+            <tr><td>Agent</td><td class="num">15–18</td><td>Mỗi server Pentaho</td><td>Agent chạy Kitchen/Pan trên chính server đó, dùng service account có quyền truy cập Pentaho</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Server cho JOC và Controller ưu tiên Linux (dịch vụ systemd, dễ backup). Ba Controller có thể đặt chung một server, mỗi cái một cổng, hoặc tách thành 2–3 VM nhỏ.</p>
+      <div class="note info">
+        <p class="t">Cần chốt: kết nối từ internal sang cụm External</p>
+        <p>Sơ đồ trên giả định từ vùng internal kết nối được vào cụm External. Nếu không được, đặt <code>ctl-external</code> ngay trong cụm External và chỉ mở chiều JOC → Controller (cổng 4443).</p>
+      </div>
+
+      <h3>Quy tắc firewall</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Nguồn</th><th>Đích</th><th>Cổng HTTP</th><th>Cổng HTTPS</th></tr></thead>
+          <tbody>
+            <tr><td>Máy người dùng</td><td>JOC Cockpit</td><td class="num">4446</td><td class="num">4443</td></tr>
+            <tr><td>JOC Cockpit</td><td>3 Controller</td><td class="num">4444</td><td class="num">4443</td></tr>
+            <tr><td>Controller</td><td>Các Agent trong cụm của nó</td><td class="num">4445</td><td class="num">4443</td></tr>
+            <tr><td>JOC Cockpit</td><td>Oracle</td><td class="num" colspan="2">1521 (hoặc cổng listener thực tế)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Không cần mở chiều nào từ DMZ hay External vào internal. Kết nối giữa các vùng nên dùng HTTPS kèm chứng chỉ. Security level của JOC trên môi trường thật nên đặt MEDIUM.</p>
+
+      <h3>Bù cho việc không có HA</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Sự cố</th><th>Ảnh hưởng</th><th>Cách xử lý</th></tr></thead>
+          <tbody>
+            <tr><td>Một server Pentaho hoặc Agent hỏng</td><td>Job gán cho Agent đó không chạy</td><td>Workflow dùng Retry, sau đó Try/Catch chuyển sang Agent dự phòng cùng cụm</td></tr>
+            <tr><td>Quá nhiều Kitchen chạy cùng lúc</td><td>Tràn RAM trên server</td><td>Mỗi server một Resource Lock có capacity (ví dụ 3); mọi job trên server đó đều giữ lock này</td></tr>
+            <tr><td>Controller hỏng</td><td>Cụm đó tạm dừng lập lịch</td><td>Trạng thái nằm trong <code>var/state</code>: backup hằng ngày, có sẵn VM dự phòng cài sẵn (cold standby). Khởi động lại thì order chạy tiếp</td></tr>
+            <tr><td>JOC hỏng</td><td>Mất giao diện, Controller vẫn chạy job</td><td>Dữ liệu nằm trong Oracle: cài lại JOC trỏ vào schema cũ. Backup <code>resources/joc</code></td></tr>
+            <tr><td>Lỗi không ai biết</td><td>Chậm xử lý</td><td>Bật Notification trong JOC: gửi mail khi job lỗi hoặc Agent mất kết nối (<code>COUPLINGFAILED</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Quy ước đặt tên</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Đối tượng</th><th>Mẫu</th><th>Ví dụ</th></tr></thead>
+          <tbody>
+            <tr><td>Controller ID</td><td><code>ctl-&lt;cụm&gt;</code></td><td><code>ctl-internal</code>, <code>ctl-external</code>, <code>ctl-dmz</code></td></tr>
+            <tr><td>Agent</td><td><code>agt-&lt;int|ext|dmz&gt;-&lt;số&gt;</code></td><td><code>agt-dmz-03</code></td></tr>
+            <tr><td>Resource Lock</td><td><code>lock-&lt;agent&gt;</code></td><td><code>lock-agt-dmz-03</code></td></tr>
+            <tr><td>Thư mục inventory</td><td><code>/&lt;cụm&gt;/&lt;hệ thống nguồn&gt;</code></td><td><code>/dmz/xuat_user_active</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="ch" id="bo-cai">
+      <h2><span class="n">5</span>Bộ cài</h2>
+      <p>Bộ cài JS7 tải từ <code>https://download.sos-berlin.com/JobScheduler.2.6/</code>. Java 11 lấy bản Eclipse Temurin (Adoptium), driver Oracle lấy từ Maven Central. Đã kiểm tra toàn bộ file nén giải nén được.</p>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>File</th><th>Dùng cho</th><th class="num">Dung lượng</th><th>SHA-256 (16 ký tự đầu)</th></tr></thead>
+          <tbody>
+            <tr><td><code>js7_joc_linux.2.6.7.tar.gz</code></td><td>JOC Cockpit · Linux</td><td class="num">146 MB</td><td><code>b879de47208f740f</code></td></tr>
+            <tr><td><code>js7_joc_windows.2.6.7.zip</code></td><td>JOC Cockpit · Windows</td><td class="num">146 MB</td><td><code>fa8913c3028b7473</code></td></tr>
+            <tr><td><code>js7_controller_unix.2.6.7.tar.gz</code></td><td>Controller · Linux</td><td class="num">107 MB</td><td><code>bc33450864b60e47</code></td></tr>
+            <tr><td><code>js7_controller_windows.2.6.7.zip</code></td><td>Controller · Windows</td><td class="num">107 MB</td><td><code>069261efd419deba</code></td></tr>
+            <tr><td><code>js7_agent_unix.2.6.7.tar.gz</code></td><td>Agent · Linux</td><td class="num">162 MB</td><td><code>34c18ddef88ecd4d</code></td></tr>
+            <tr><td><code>js7_agent_windows.2.6.7.zip</code></td><td>Agent · Windows</td><td class="num">163 MB</td><td><code>93e00cbd2fe1bb7f</code></td></tr>
+            <tr><td><code>OpenJDK11U-jdk_x64_linux_hotspot_11.0.33.1_1.tar.gz</code></td><td>Java 11 · Linux</td><td class="num">187 MB</td><td><code>3119b6dd17543e8e</code></td></tr>
+            <tr><td><code>OpenJDK11U-jdk_x64_windows_hotspot_11.0.33.1_1.zip</code></td><td>Java 11 · Windows</td><td class="num">190 MB</td><td><code>e4018284a707cbf7</code></td></tr>
+            <tr><td><code>ojdbc8-19.25.0.0.jar</code></td><td>Driver Oracle, chỉ để dự phòng</td><td class="num">4,3 MB</td><td><code>0cb26dbcce82b125</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>JOC 2.6.7 đã có sẵn driver <code>ojdbc8-19.19.0.0.jar</code> bên trong, nên không cần chỉ định driver ngoài. Theo tài liệu SOS, <code>ojdbc8</code> dùng cho Java 8 và 11. Oracle được hỗ trợ: 12c, 18c, 19c, 21c, 23c.</p>
+      <div class="code">
+        <div class="cap"><span>Cấu trúc thư mục bộ cài</span><button class="copy" type="button">Sao chép</button></div>
+        <pre><code>installers/
+  js7-2.6.7/windows/   js7_joc_windows, js7_controller_windows, js7_agent_windows (.zip)
+  js7-2.6.7/linux/     js7_joc_linux, js7_controller_unix, js7_agent_unix (.tar.gz)
+  java11/              Temurin JDK 11.0.33.1 cho Windows và Linux
+  jdbc/                ojdbc8-19.25.0.0.jar
+config/
+  hibernate.cfg.xml    kết nối Oracle cho JOC
+  joc_install.xml      file trả lời cho bộ cài JOC (cài không cần bấm từng bước)</code></pre>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="ch" id="cai-dat">
+      <h2><span class="n">6</span>Hướng dẫn cài đặt</h2>
+      <p>Thứ tự cài: Oracle schema → Java → JOC Cockpit → Controller → Agent → đăng ký trong JOC. Thay các giá trị trong <code>&lt;…&gt;</code> theo môi trường thật.</p>
+
+      <ol class="steps">
+        <li><div>
+          <h3>Chuẩn bị schema Oracle (DBA thực hiện)</h3>
+          <div class="code">
+            <div class="cap"><span>SQL · chạy bằng tài khoản DBA</span><button class="copy" type="button">Sao chép</button></div>
+            <pre><code>CREATE USER JS7 IDENTIFIED BY "&lt;mật_khẩu&gt;"
+  DEFAULT TABLESPACE &lt;TS_JS7&gt; QUOTA UNLIMITED ON &lt;TS_JS7&gt;;
+GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE SEQUENCE,
+      CREATE TRIGGER, CREATE PROCEDURE, CREATE SYNONYM TO JS7;</code></pre>
+          </div>
+          <div class="code">
+            <div class="cap"><span>config/hibernate.cfg.xml · dùng cho bộ cài JOC</span><button class="copy" type="button">Sao chép</button></div>
+            <pre><code>&lt;?xml version="1.0" encoding="UTF-8" standalone="no"?&gt;
+&lt;hibernate-configuration&gt;
+ &lt;session-factory&gt;
+  &lt;property name="hibernate.connection.driver_class"&gt;oracle.jdbc.OracleDriver&lt;/property&gt;
+  &lt;property name="hibernate.connection.url"&gt;jdbc:oracle:thin:@//&lt;oracle_host&gt;:1521/&lt;service_name&gt;&lt;/property&gt;
+  &lt;property name="hibernate.connection.username"&gt;JS7&lt;/property&gt;
+  &lt;property name="hibernate.connection.password"&gt;&lt;mật_khẩu&gt;&lt;/property&gt;
+  &lt;property name="hibernate.dialect"&gt;org.hibernate.dialect.Oracle12cDialect&lt;/property&gt;
+  &lt;property name="hibernate.show_sql"&gt;false&lt;/property&gt;
+  &lt;property name="hibernate.connection.autocommit"&gt;false&lt;/property&gt;
+  &lt;property name="hibernate.format_sql"&gt;true&lt;/property&gt;
+  &lt;property name="hibernate.temp.use_jdbc_metadata_defaults"&gt;false&lt;/property&gt;
+  &lt;property name="hibernate.connection.provider_class"&gt;org.hibernate.hikaricp.internal.HikariCPConnectionProvider&lt;/property&gt;
+  &lt;property name="hibernate.hikari.maximumPoolSize"&gt;10&lt;/property&gt;
+ &lt;/session-factory&gt;
+&lt;/hibernate-configuration&gt;</code></pre>
+          </div>
+        </div></li>
+
+        <li><div>
+          <h3>Cài Java 11 (mọi server)</h3>
+          <div class="os">
+            <div>
+              <div class="tag">Linux</div>
+              <div class="code"><div class="cap"><span>bash · root</span><button class="copy" type="button">Sao chép</button></div>
+<pre><code>mkdir -p /opt/java
+tar -xzf OpenJDK11U-jdk_x64_linux_hotspot_11.0.33.1_1.tar.gz -C /opt/java
+/opt/java/jdk-11.0.33.1+1/bin/java -version</code></pre></div>
+            </div>
+            <div>
+              <div class="tag">Windows</div>
+              <div class="code"><div class="cap"><span>PowerShell · Administrator</span><button class="copy" type="button">Sao chép</button></div>
+<pre><code>Expand-Archive OpenJDK11U-jdk_x64_windows_hotspot_11.0.33.1_1.zip D:\js7\java
+D:\js7\java\jdk-11.0.33.1+1\bin\java -version</code></pre></div>
+            </div>
+          </div>
+          <p>Mỗi thành phần JS7 khai báo <code>JAVA_HOME</code> riêng trong script của nó, nên không bắt buộc đổi Java mặc định của server. Như vậy không ảnh hưởng tới Java mà Pentaho đang dùng.</p>
+        </div></li>
+
+        <li><div>
+          <h3>Cài JOC Cockpit (server quản trị)</h3>
+          <p>Sửa <code>joc_install.xml</code> trong gói JOC. Các khóa cần đổi:</p>
+          <div class="code"><div class="cap"><span>joc_install.xml · các dòng cần sửa</span><button class="copy" type="button">Sao chép</button></div>
+<pre><code>&lt;installpath&gt;/opt/sos-berlin.com/js7/joc&lt;/installpath&gt;          &lt;!-- Windows: D:/js7/joc --&gt;
+&lt;entry key="jettyBaseDir" value="/var/sos-berlin.com/js7/joc"/&gt;  &lt;!-- Windows: D:/js7/joc-data --&gt;
+&lt;entry key="runningUser" value="js7"/&gt;                           &lt;!-- chỉ Linux --&gt;
+&lt;entry key="databaseConfigurationMethod" value="withHibernateFile"/&gt;
+&lt;entry key="databaseDbms" value="oracle"/&gt;
+&lt;entry key="hibernateConfFile" value="/tmp/hibernate.cfg.xml"/&gt;
+&lt;entry key="databaseCreateTables" value="byInstaller"/&gt;
+&lt;entry key="internalConnector" value="yes"/&gt;                     &lt;!-- dùng ojdbc8 có sẵn --&gt;</code></pre></div>
+          <div class="os">
+            <div>
+              <div class="tag">Linux</div>
+              <div class="code"><div class="cap"><span>bash · user thường có sudo</span><button class="copy" type="button">Sao chép</button></div>
+<pre><code>useradd -r -m js7                      # service account (root)
+tar -xzf js7_joc_linux.2.6.7.tar.gz -C /tmp
+cp joc_install.xml hibernate.cfg.xml /tmp/
+export JAVA_HOME=/opt/java/jdk-11.0.33.1+1
+cd /tmp/joc.2.6.7 &amp;&amp; ./setup.sh /tmp/joc_install.xml</code></pre></div>
+              <p><code>setup.sh</code> tự gọi <code>sudo</code>. Hãy chạy bằng user thường, không đăng nhập root (theo <code>install_joc.txt</code>).</p>
+            </div>
+            <div>
+              <div class="tag">Windows</div>
+              <div class="code"><div class="cap"><span>cmd · Administrator</span><button class="copy" type="button">Sao chép</button></div>
+<pre><code>set JAVA_HOME=D:\js7\java\jdk-11.0.33.1+1
+cd joc.2.6.7
+setup.cmd D:\js7\setup\joc_install.xml</code></pre></div>
+              <div class="note">
+                <p class="t">Lỗi đã gặp trên Windows 11</p>
+                <p>Bộ cài cần công cụ <code>wmic</code> để cấp quyền thư mục, nhưng Windows 11 đã bỏ <code>wmic</code>. Hậu quả: service <code>js7_joc</code> dừng ngay với lỗi "No enabled jetty modules found". Cách sửa, chạy với quyền Administrator:</p>
+                <div class="code"><div class="cap"><span>cmd · Administrator</span><button class="copy" type="button">Sao chép</button></div>
+<pre><code>icacls "D:\js7\joc-data" /reset /C /Q
+for %d in (etc lib logs resources start.d temp webapps) do icacls "D:\js7\joc-data\%d" /reset /T /C /Q
+sc start js7_joc</code></pre></div>
+                <p>Không chạy <code>/T</code> trên toàn bộ <code>joc-data</code>: thư mục <code>joc_home</code> là symlink vòng, lệnh sẽ lặp vô hạn.</p>
+              </div>
+            </div>
+          </div>
+          <p>Kiểm tra: mở <code>http://&lt;joc_host&gt;:4446</code>, đăng nhập <strong>root / root</strong> và <strong>đổi mật khẩu ngay</strong>.</p>
+        </div></li>
+
+        <li><div>
+          <h3>Cài Controller (3 instance trên server quản trị)</h3>
+          <p>Lặp lại cho <code>ctl-internal</code>, <code>ctl-external</code>, <code>ctl-dmz</code>, mỗi cái một thư mục và một cổng riêng (ví dụ 4444, 4454, 4464).</p>
+          <div class="os">
+            <div>
+              <div class="tag">Linux</div>
+              <div class="code"><div class="cap"><span>bash · root</span><button class="copy" type="button">Sao chép</button></div>
+<pre><code>ID=ctl-internal; PORT=4444
+BASE=/opt/sos-berlin.com/js7/$ID
+mkdir -p $BASE &amp;&amp; tar -xzf js7_controller_unix.2.6.7.tar.gz -C $BASE --strip-components=1
+cd $BASE/bin &amp;&amp; cp controller_instance.sh-example controller_instance.sh
+# Sửa trong controller_instance.sh (bỏ dấu # đầu dòng):
+#   JS7_CONTROLLER_ID=ctl-internal
+#   JS7_CONTROLLER_USER=js7
+#   JS7_CONTROLLER_HTTP_PORT=4444
+#   JAVA_HOME=/opt/java/jdk-11.0.33.1+1
+chown -R js7:js7 $BASE
+cp controller.service-example /etc/systemd/system/js7_$ID.service
+# Thay các placeholder &lt;INSTALL_PATH&gt;, &lt;JS7_CONTROLLER_USER&gt;... trong file service
+systemctl daemon-reload &amp;&amp; systemctl enable --now js7_$ID</code></pre></div>
+            </div>
+            <div>
+              <div class="tag">Windows</div>
+              <div class="code"><div class="cap"><span>cmd · Administrator</span><button class="copy" type="button">Sao chép</button></div>
+<pre><code>:: giải nén js7_controller_windows.2.6.7.zip vào D:\js7\ctl-internal
+cd /d D:\js7\ctl-internal
+copy bin\controller_instance.cmd-example bin\controller_instance.cmd
+:: Sửa trong controller_instance.cmd:
+::   set JS7_CONTROLLER_ID=ctl-internal
+::   set JS7_CONTROLLER_HTTP_PORT=4444
+::   set JAVA_HOME=D:\js7\java\jdk-11.0.33.1+1
+service\install_controller_windows_service.cmd "ctl-internal" "" "" "" "" "D:\js7\ctl-internal"
+sc start js7_controller_ctl-internal</code></pre></div>
+            </div>
+          </div>
+        </div></li>
+
+        <li><div>
+          <h3>Cài Agent (mỗi server Pentaho)</h3>
+          <p>Agent phải chạy bằng tài khoản có quyền đọc repository Pentaho, file nguồn và thư mục đích. Trên Windows nên dùng tài khoản dịch vụ của domain thay cho LocalSystem nếu job cần truy cập ổ mạng.</p>
+          <div class="os">
+            <div>
+              <div class="tag">Linux</div>
+              <div class="code"><div class="cap"><span>bash · root</span><button class="copy" type="button">Sao chép</button></div>
+<pre><code>useradd -r -m js7      # hoặc dùng user đang chạy Pentaho
+BASE=/opt/sos-berlin.com/js7/agent
+mkdir -p $BASE &amp;&amp; tar -xzf js7_agent_unix.2.6.7.tar.gz -C $BASE --strip-components=1
+cd $BASE/bin &amp;&amp; cp agent_instance.sh-example agent_4445.sh
+# Sửa trong agent_4445.sh (bỏ dấu # đầu dòng):
+#   JS7_AGENT_USER=js7
+#   JS7_AGENT_HTTP_PORT=4445
+#   JAVA_HOME=/opt/java/jdk-11.0.33.1+1
+chown -R js7:js7 $BASE
+cp agent.service-example /etc/systemd/system/agent_4445.service
+# Thay &lt;INSTALL_PATH&gt;=/opt/sos-berlin.com/js7/agent, &lt;JS7_AGENT_HTTP_PORT&gt;=4445,
+#     &lt;JS7_AGENT_USER&gt;=js7, &lt;JS7_AGENT_PID_FILE_DIR&gt;=$BASE/var_4445/logs
+systemctl daemon-reload &amp;&amp; systemctl enable --now agent_4445</code></pre></div>
+            </div>
+            <div>
+              <div class="tag">Windows</div>
+              <div class="code"><div class="cap"><span>cmd · Administrator</span><button class="copy" type="button">Sao chép</button></div>
+<pre><code>:: giải nén js7_agent_windows.2.6.7.zip vào D:\js7\agent
+cd /d D:\js7\agent
+copy bin\agent_instance.cmd-example bin\agent_instance.cmd
+:: Sửa: set JS7_AGENT_HTTP_PORT=4445
+::      set JAVA_HOME=D:\js7\java\jdk-11.0.33.1+1
+service\install_agent_windows_service.cmd "4445" "D:\js7\agent\var" "D:\js7\agent\var\logs" "" "" "" "D:\js7\agent"
+:: Sửa lỗi tham số của script SOS (xem ghi chú bên dưới)
+service\js7_agent_4445.exe //US//js7_agent_4445 --StartParams="/C;bin\agent_instance.cmd start" --StopParams="/C;bin\agent_instance.cmd stop"
+sc start js7_agent_4445</code></pre></div>
+              <div class="note">
+                <p class="t">Lỗi đã gặp trên Windows</p>
+                <p>Script <code>install_agent_windows_service.cmd</code> sinh sai dấu ngoặc kép ở tham số <code>--data-directory</code>, làm service dừng ngay sau khi khởi động. Lệnh <code>//US</code> ở trên chuyển service sang gọi <code>agent_instance.cmd</code>, giống cách service Controller đang làm.</p>
+              </div>
+            </div>
+          </div>
+        </div></li>
+
+        <li><div>
+          <h3>Đăng ký Controller và Agent trong JOC</h3>
+          <p>Trên giao diện: biểu tượng bánh răng → <strong>Manage Controllers/Agents</strong>. Thêm từng Controller (role STANDALONE), sau đó thêm Agent vào Controller của cụm tương ứng và bấm Deploy. Cách làm bằng REST API (đã dùng trên máy thử):</p>
+          <div class="code"><div class="cap"><span>bash · curl</span><button class="copy" type="button">Sao chép</button></div>
+<pre><code>J=http://&lt;joc_host&gt;:4446/joc/api
+T=$(curl -s -D - -o /dev/null -X POST -u root:&lt;mật_khẩu&gt; $J/authentication/login -d '{}' \
+    | tr -d '\r' | grep -i '^x-access-token' | cut -d' ' -f2)
+
+curl -s -X POST -H "X-Access-Token: $T" -H 'Content-Type: application/json' $J/controller/register \
+  -d '{"controllers":[{"url":"http://&lt;ctl_host&gt;:4444","title":"Cụm Internal","role":"STANDALONE"}]}'
+
+curl -s -X POST -H "X-Access-Token: $T" -H 'Content-Type: application/json' $J/agents/inventory/store \
+  -d '{"controllerId":"ctl-internal","agents":[{"agentId":"agt-int-01","agentName":"agt-int-01","url":"http://&lt;server&gt;:4445"}]}'
+
+curl -s -X POST -H "X-Access-Token: $T" -H 'Content-Type: application/json' $J/agents/inventory/deploy \
+  -d '{"controllerId":"ctl-internal","agentIds":["agt-int-01"]}'</code></pre></div>
+        </div></li>
+      </ol>
+
+      <h3>Kiểm tra sau khi cài</h3>
+      <ul class="check">
+        <li>Dashboard JOC: các Controller ở trạng thái <code>operational</code>, kết nối <code>established</code>.</li>
+        <li>Resources → Agents: mọi Agent ở trạng thái <code>COUPLED</code>.</li>
+        <li>Mật khẩu <code>root</code> đã đổi, đã tạo tài khoản cá nhân cho từng người vận hành.</li>
+        <li>Service JOC, Controller và Agent đặt chế độ khởi động tự động; khởi động lại server để thử.</li>
+        <li>Chạy một workflow mẫu gọi <code>run_pdi</code> trên mỗi Agent.</li>
+        <li>Đã lên lịch backup <code>var/state</code> của Controller và <code>resources/joc</code> của JOC.</li>
+      </ul>
+    </section>
+
+    <!-- 7 -->
+    <section class="ch" id="pentaho">
+      <h2><span class="n">7</span>Chạy job Pentaho từ JS7</h2>
+      <p>Server có cả Linux và Windows. Để job trong JS7 giống nhau trên mọi OS, mỗi server đặt một script bọc <strong>cùng tên</strong> <code>run_pdi</code> trong PATH. Job chỉ cần một dòng lệnh, và có thể chuyển sang Agent khác kể cả khác hệ điều hành mà không sửa script.</p>
+      <div class="os">
+        <div>
+          <div class="tag">Linux · /usr/local/bin/run_pdi</div>
+          <div class="code"><div class="cap"><span>bash</span><button class="copy" type="button">Sao chép</button></div>
+<pre><code>#!/bin/bash
+PDI_HOME="${PDI_HOME:-/opt/pentaho/data-integration}"
+exec "$PDI_HOME/kitchen.sh" "$@"</code></pre></div>
+        </div>
+        <div>
+          <div class="tag">Windows · D:\js7\bin\run_pdi.cmd</div>
+          <div class="code"><div class="cap"><span>cmd</span><button class="copy" type="button">Sao chép</button></div>
+<pre><code>@echo off
+if not defined PDI_HOME set "PDI_HOME=D:\pentaho\data-integration"
+call "%PDI_HOME%\Kitchen.bat" %*
+exit /b %ERRORLEVEL%</code></pre></div>
+        </div>
+      </div>
+      <div class="code"><div class="cap"><span>Nội dung job trong workflow JS7 (dùng chung cho mọi OS)</span><button class="copy" type="button">Sao chép</button></div>
+<pre><code>run_pdi -rep=ETL_REPO -job=/xuat_user_active/check -level=Basic</code></pre></div>
+      <ul>
+        <li>Kitchen trả exit code khác 0 khi lỗi, nên JS7 tự đánh dấu job thất bại mà không cần cấu hình thêm.</li>
+        <li>Giữ <code>-level=Basic</code>: JS7 lưu toàn bộ stdout vào log của order, mức log chi tiết sẽ làm DB phình nhanh.</li>
+        <li>Tham số dùng chung (repo, đường dẫn, thông tin đăng nhập) gom vào Job Resource để không lặp lại ở từng job.</li>
+        <li>Mỗi job giữ Resource Lock của server mình để giới hạn số Kitchen chạy đồng thời.</li>
+      </ul>
+    </section>
+
+    <!-- 8 -->
+    <section class="ch" id="ke-hoach">
+      <h2><span class="n">8</span>Kế hoạch triển khai và rủi ro</h2>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Giai đoạn</th><th>Nội dung</th><th>Kết quả cần đạt</th></tr></thead>
+          <tbody>
+            <tr><td>1. Hạ tầng trung tâm</td><td>Tạo schema Oracle, cài JOC và 3 Controller, bật HTTPS, mở firewall</td><td>JOC thấy 3 Controller ở trạng thái operational</td></tr>
+            <tr><td>2. Thử nghiệm</td><td>Mỗi cụm 1–2 Agent (cả Linux và Windows), thử <code>run_pdi</code>, lock, notification</td><td>Job mẫu chạy thành công ở cả 3 cụm</td></tr>
+            <tr><td>3. Chuyển đổi job</td><td>Chuyển job chain của 1.13 sang workflow JS7, chạy song song với hệ cũ 1–2 tuần</td><td>Kết quả ETL hai hệ khớp nhau</td></tr>
+            <tr><td>4. Chuyển hẳn</td><td>Cài nốt các Agent, tắt lập lịch trên 1.13, giữ 1.13 ở chế độ chỉ đọc một thời gian</td><td>Toàn bộ job chạy trên JS7</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Rủi ro</h3>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Rủi ro</th><th>Mức</th><th>Biện pháp</th></tr></thead>
+          <tbody>
+            <tr><td>2.6.7 không còn bản vá bảo mật</td><td><span class="pill warn">Trung bình</span></td><td>Chỉ dùng nội bộ, bật HTTPS, giới hạn firewall; lộ trình lên 2.9 LTS khi có Java 17</td></tr>
+            <tr><td>Không có HA ở bản miễn phí</td><td><span class="pill warn">Trung bình</span></td><td>Cold standby, backup hằng ngày, Retry và Try/Catch sang Agent dự phòng</td></tr>
+            <tr><td>Công chuyển đổi job từ 1.13</td><td><span class="pill warn">Trung bình</span></td><td>Lập danh sách job, chuyển theo từng hệ thống nguồn, chạy song song trước khi chuyển hẳn</td></tr>
+            <tr><td>Khác biệt Linux và Windows</td><td><span class="pill ok">Thấp</span></td><td>Script <code>run_pdi</code> cùng tên trên mọi server; đã gặp và có cách sửa 2 lỗi cài trên Windows</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Việc cần chốt</h3>
+      <ul>
+        <li>Từ vùng internal có kết nối được vào cụm External không (quyết định vị trí <code>ctl-external</code>).</li>
+        <li>Server cụ thể cho JOC và Controller (khuyến nghị Linux), service name Oracle và tablespace cho schema JS7.</li>
+        <li>Chứng chỉ cho HTTPS: dùng CA nội bộ hay chứng chỉ tự ký.</li>
+        <li>Tài khoản dịch vụ chạy Agent trên từng server Pentaho.</li>
+      </ul>
+    </section>
+
+    <footer class="doc">Tài liệu tham khảo: kb.sos-berlin.com (JS7 – License, JS7 – Database, Java compatibility, Release Policy – Product Life Cycle Management). Bộ cài: download.sos-berlin.com/JobScheduler.2.6.</footer>
+  </main>
+</div>
+
+<script>
+document.querySelectorAll('.copy').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var pre = btn.closest('.code').querySelector('pre');
+    var text = pre.innerText;
+    var done = function () { btn.textContent = 'Đã sao chép'; setTimeout(function () { btn.textContent = 'Sao chép'; }, 1600); };
+    var fallback = function () {
+      var r = document.createRange(); r.selectNodeContents(pre);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      btn.textContent = 'Đã chọn, nhấn Ctrl+C';
+    };
+    try {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } catch (e) { fallback(); }
+  });
+});
+</script>

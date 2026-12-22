@@ -1,0 +1,27 @@
+# Oracle Database XE 21c lam repository cho JS7 JOC Cockpit 2.6.7
+# JDBC URL: jdbc:oracle:thin:@//<host>:1521/XEPDB1
+services:
+  oracle:
+    image: gvenzl/oracle-xe:21-slim
+    container_name: js7-oracle
+    restart: unless-stopped
+    ports:
+      - "1521:1521"
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      APP_USER: ${JS7_DB_USER}
+      APP_USER_PASSWORD: ${JS7_DB_PASSWORD}
+      TZ: Asia/Ho_Chi_Minh
+    volumes:
+      - js7-oracle-data:/opt/oracle/oradata
+      - ./init:/container-entrypoint-initdb.d:ro
+    shm_size: 1g
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 60s
+
+volumes:
+  js7-oracle-data:

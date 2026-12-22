@@ -1,0 +1,13 @@
+# Bo cai nang (~1.3 GB, nhieu file > 100 MB) - tai lai theo installers/MANIFEST.md
+installers/**
+!installers/MANIFEST.md
+!installers/SHA256SUMS
+
+# File chua mat khau that - chi commit ban .example
+oracle-db/.env
+config/hibernate.cfg.xml
+
+# Log / tam
+*.log
+logs/
+tmp/
