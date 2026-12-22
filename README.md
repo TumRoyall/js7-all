@@ -16,7 +16,7 @@ Nguồn tải: `https://download.sos-berlin.com/JobScheduler.2.6/`.
 
 **Sau khi clone repo**, cần chuẩn bị ba việc, vì các file sau không nằm trong git:
 
-- Thư mục `installers/` chỉ có `MANIFEST.md` và `SHA256SUMS`. Tải bộ cài theo `installers/MANIFEST.md`, rồi chạy `sha256sum -c SHA256SUMS` để kiểm tra.
+- Thư mục `installers/` chỉ có `MANIFEST.md` và `SHA256SUMS`. Bộ cài nằm ở GitHub Release `v2.6.7-installers`, tải theo script trong `installers/MANIFEST.md`, rồi chạy `sha256sum -c SHA256SUMS` để kiểm tra.
 - Chạy `cp oracle-db/.env.example oracle-db/.env` rồi điền mật khẩu.
 - Chạy `cp config/hibernate.cfg.xml.example config/hibernate.cfg.xml` rồi điền mật khẩu (phải khớp với `.env`).
 
